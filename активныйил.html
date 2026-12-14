@@ -1,0 +1,1720 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Диагностика активного ила — Эдиториал-справочник</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --outer:#090f0c;
+    --bg:#111a16;
+    --bg-deep:#0d1512;
+    --panel-dark:#15221d;
+    --panel-dark-2:#1b2a24;
+    --sage:#8e9f86;
+    --sage-mid:#6c7e66;
+    --sage-dark:#4d5e48;
+    --sage-light:#aebca6;
+    --cream:#eef2ea;
+    --cream-soft:#c9d3c4;
+    --muted:#8e9c8a;
+    --line:rgba(238,242,234,.14);
+    --line-strong:rgba(238,242,234,.3);
+    --serif:'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+    --sans:'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:var(--outer);
+    color:var(--cream);
+    font-family:var(--sans);
+    line-height:1.5;
+    padding:16px 12px 40px;
+    -webkit-tap-highlight-color:transparent;
+  }
+
+  .magazine{
+    max-width:1260px;
+    margin:0 auto;
+    background:var(--bg);
+    border:1px solid rgba(238,242,234,.08);
+    box-shadow:0 30px 90px rgba(0,0,0,.78);
+    overflow:hidden;
+  }
+
+  /* ===== ШАПКА + ВКЛАДКИ ===== */
+  header.topbar{
+    position:sticky;
+    top:0;
+    z-index:60;
+    background:rgba(13,21,18,.94);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+    padding:12px 22px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-family:var(--serif);
+    font-size:1.1rem;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--cream);
+    white-space:nowrap;
+  }
+  .brand svg{width:20px; height:20px; color:var(--sage); flex:0 0 auto}
+
+  .tabs-bar{
+    display:flex;
+    align-items:center;
+    gap:2px;
+    overflow-x:auto;
+    scrollbar-width:none;
+    padding:2px;
+    -webkit-overflow-scrolling:touch;
+  }
+  .tabs-bar::-webkit-scrollbar{display:none}
+  .tab-btn{
+    flex:0 0 auto;
+    background:transparent;
+    border:none;
+    color:var(--muted);
+    font-family:var(--sans);
+    font-size:.68rem;
+    font-weight:400;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    padding:8px 11px;
+    cursor:pointer;
+    white-space:nowrap;
+    position:relative;
+    transition:color .2s;
+  }
+  .tab-btn:hover{color:var(--cream)}
+  .tab-btn[aria-selected="true"]{color:var(--cream)}
+  .tab-btn[aria-selected="true"]::after{
+    content:"";
+    position:absolute;
+    left:11px; right:11px; bottom:0;
+    height:1px;
+    background:var(--sage-light);
+  }
+  .tab-btn:focus-visible{outline:2px solid var(--sage-light); outline-offset:2px}
+
+  /* ===== ПАНЕЛИ ===== */
+  .tab-panel{
+    display:none;
+    animation:fade .25s ease;
+    background:var(--bg-deep);
+    padding:16px;
+  }
+  .tab-panel.active{display:block}
+  @keyframes fade{from{opacity:0} to{opacity:1}}
+
+  .spread{display:grid; gap:14px}
+  .grid-2{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+  .grid-split{display:grid; grid-template-columns:1fr 1fr; gap:0; border:1px solid var(--line)}
+
+  .grid-2 > *,
+  .grid-split > *,
+  .meta-strip > *,
+  .arch-row > *,
+  .svi-grid > *,
+  .ind-grid > *,
+  .foam-grid > *,
+  .src-grid > *,
+  .classification-grid > *,
+  .legend-grid > *,
+  .spread > *,
+  .sage-box > *,
+  .dark-box > * { min-width:0; }
+
+  .page-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    gap:20px;
+    border-bottom:1px solid var(--line);
+    padding:10px 4px 16px;
+    margin-bottom:6px;
+  }
+  .page-head .kicker{
+    font-size:.62rem;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--sage-light);
+    margin-bottom:6px;
+  }
+  .page-head h2{
+    font-family:var(--serif);
+    font-weight:400;
+    font-size:clamp(1.9rem, 3.6vw, 2.9rem);
+    line-height:1.02;
+    letter-spacing:.03em;
+    text-transform:uppercase;
+    margin:0;
+    color:var(--cream);
+  }
+  .page-num{font-family:var(--serif); font-size:1.15rem; color:var(--muted); white-space:nowrap}
+  .page-lead{font-size:.76rem; color:var(--muted); max-width:680px; margin:0 4px 4px}
+
+  /* ===== HERO-ЗАГОЛОВОК ===== */
+  .hero-top{
+    background:var(--bg);
+    padding:26px 28px 22px;
+    display:grid;
+    grid-template-columns:1.2fr .8fr;
+    gap:24px;
+    align-items:start;
+  }
+  .hero-title{
+    font-family:var(--serif);
+    font-weight:400;
+    font-size:clamp(2rem, 4vw, 3.3rem);
+    line-height:1.05;
+    letter-spacing:.03em;
+    text-transform:uppercase;
+    margin:0;
+  }
+  .hero-intro{
+    font-size:.75rem;
+    font-weight:300;
+    color:var(--cream-soft);
+    line-height:1.6;
+    padding-top:4px;
+  }
+  .hero-intro b{color:var(--cream); font-weight:500}
+
+  /* ===== META-STRIP ===== */
+  .meta-strip{
+    display:grid;
+    grid-template-columns:repeat(5, 1fr);
+    gap:1px;
+    background:var(--line);
+    border:1px solid var(--line);
+  }
+  .meta-strip > div{
+    background:var(--bg);
+    padding:10px 14px;
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+  }
+  .meta-strip span{font-family:var(--serif); font-size:1.05rem; color:var(--cream)}
+  .meta-strip b{
+    font-family:var(--sans);
+    font-size:.56rem;
+    font-weight:400;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--muted);
+    overflow-wrap:anywhere;
+  }
+
+  /* ===== ШАЛФЕЙНЫЕ БЛОКИ ===== */
+  .sage-box{
+    background:var(--sage);
+    color:#101a13;
+    padding:24px 26px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+  }
+  .sage-box .kicker{
+    font-size:.6rem;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:#2c3c28;
+    margin-bottom:6px;
+  }
+  .sage-box h3{
+    font-family:var(--serif);
+    font-weight:500;
+    font-size:1.55rem;
+    line-height:1.06;
+    letter-spacing:.02em;
+    text-transform:uppercase;
+    margin:0 0 10px;
+    color:#101a13;
+  }
+  .sage-box p{font-size:.72rem; color:#223020; margin:0}
+  .num-block{text-align:right; font-family:var(--serif); font-size:1.25rem; color:#1a291b; margin-bottom:6px}
+
+  /* Арочные карточки */
+  .arch-row{display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; margin-top:18px}
+  .arch-card{
+    background:var(--sage-mid);
+    border-radius:70px 70px 6px 6px;
+    padding:14px 8px 10px;
+    text-align:center;
+    cursor:pointer;
+    border:1px solid rgba(16,26,19,.25);
+    color:#101a13;
+    transition:transform .2s, background .2s, color .2s;
+  }
+  .arch-card:hover{background:var(--sage-dark); color:var(--cream); transform:translateY(-3px)}
+  .arch-card:hover .arch-sub{color:var(--cream-soft)}
+  .arch-icon{
+    width:38px; height:38px;
+    margin:0 auto 8px;
+    border-radius:50%;
+    background:#253226;
+    border:1px solid rgba(255,255,255,.25);
+    display:flex; align-items:center; justify-content:center;
+    color:var(--cream);
+  }
+  .arch-icon svg{width:20px; height:20px}
+  .arch-cap{font-family:var(--serif); font-size:.86rem; font-weight:600; line-height:1.15}
+  .arch-sub{
+    display:block;
+    font-family:var(--sans);
+    font-size:.56rem;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    opacity:.8;
+    margin-top:3px;
+  }
+
+  /* ===== ТЁМНЫЕ БЛОКИ ===== */
+  .dark-box{
+    background:var(--bg);
+    border:1px solid var(--line);
+    padding:24px 26px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+  }
+  .dark-box h3{
+    font-family:var(--serif);
+    font-weight:400;
+    font-size:1.55rem;
+    line-height:1.06;
+    text-transform:uppercase;
+    margin:0 0 14px;
+  }
+  .visual-box{
+    background:#131f1a;
+    border:1px solid var(--line);
+    overflow:hidden;
+    min-height:260px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .visual-box svg{width:100%; height:100%; display:block}
+  .split-left{border:none; border-right:1px solid var(--line); min-height:260px}
+
+  .vertical-text{
+    writing-mode:vertical-rl;
+    transform:rotate(180deg);
+    font-family:var(--serif);
+    font-size:1.1rem;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:#1b291a;
+    justify-self:center;
+    line-height:1;
+  }
+  .consequences-grid{
+    display:grid;
+    grid-template-columns:1.15fr .35fr .95fr;
+    gap:14px;
+    align-items:center;
+    background:var(--sage);
+    color:#101a13;
+    padding:22px 26px;
+  }
+  .consequences-grid .cons-photo{
+    height:210px;
+    border:2px solid #3d4f39;
+    background:#0e1713;
+    overflow:hidden;
+  }
+  .cons-photo svg{width:100%; height:100%; display:block}
+
+  /* ===== СЕТКИ КЛАССИФИКАЦИИ / ЛЕГЕНДЫ ===== */
+  .classification-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px 18px;
+    margin-bottom:12px;
+  }
+  .classification-grid > div{font-size:.64rem; color:var(--cream-soft); line-height:1.45}
+  .legend-grid{display:grid; grid-template-columns:repeat(4, 1fr); gap:14px; margin-top:8px}
+
+  /* ===== ТАБЛИЦА ===== */
+  .table-wrap{overflow-x:auto; border:1px solid var(--line); background:#101914; -webkit-overflow-scrolling:touch}
+  table{border-collapse:collapse; width:100%; min-width:760px; font-size:.74rem}
+  thead th{
+    font-family:var(--serif);
+    font-size:1.08rem;
+    font-weight:500;
+    text-align:left;
+    padding:14px 16px 12px;
+    background:var(--sage);
+    color:#101a13;
+    border-bottom:1px solid #3d4f39;
+    vertical-align:bottom;
+  }
+  thead th:first-child{
+    font-family:var(--sans);
+    font-size:.6rem;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    background:var(--sage-dark);
+    color:var(--cream);
+    width:190px;
+  }
+  tbody th{
+    font-family:var(--sans);
+    font-size:.62rem;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--sage-light);
+    font-weight:500;
+    padding:12px 16px;
+    background:#16231e;
+    border-bottom:1px solid var(--line);
+    width:190px;
+  }
+  tbody td{
+    padding:12px 16px;
+    border-bottom:1px solid var(--line);
+    color:var(--cream-soft);
+    font-weight:300;
+    vertical-align:top;
+  }
+  tbody tr:nth-child(even) td{background:rgba(142,159,134,.05)}
+  tbody tr:hover td{background:rgba(142,159,134,.12)}
+
+  /* ===== ИНДИКАТОРЫ ===== */
+  .ind-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:12px}
+  .ind-card{
+    background:#131f1a;
+    border:1px solid var(--line);
+    padding:14px;
+    border-top:2px solid var(--c, var(--sage));
+  }
+  .ind-tag{font-size:.58rem; letter-spacing:.15em; text-transform:uppercase; color:var(--c, var(--sage-light)); margin-bottom:6px}
+  .ind-card h4{font-family:var(--serif); font-size:1.08rem; font-weight:500; margin:0 0 6px}
+  .ind-card p{font-size:.68rem; color:var(--muted); margin:0}
+
+  /* ===== SVI ===== */
+  .svi-grid{display:grid; grid-template-columns:1.05fr .95fr; gap:20px; align-items:start}
+  .svi-list{display:grid; gap:16px}
+  .svi-top{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px}
+  .svi-name{font-family:var(--serif); font-size:1.2rem; color:var(--cream)}
+  .svi-val{font-family:var(--serif); font-size:1.3rem; color:var(--sage-light)}
+  .svi-track{height:7px; background:rgba(238,242,234,.12)}
+  .svi-fill{height:100%; width:0; background:linear-gradient(90deg, var(--sage-dark), var(--sage-light)); transition:width .6s ease}
+  .svi-cap{font-size:.68rem; color:var(--muted); margin-top:5px}
+
+  /* ===== КАРТОЧКИ ПЕНЫ ===== */
+  .foam-grid{display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; margin-bottom:14px}
+  .foam-card{background:var(--bg); border:1px solid var(--line)}
+  .foam-thumb{aspect-ratio:16/10; background:#0d1512; border-bottom:3px solid var(--c, var(--sage)); overflow:hidden}
+  .foam-thumb svg{width:100%; height:100%; display:block}
+  .foam-body{padding:16px}
+  .foam-tag{font-size:.6rem; letter-spacing:.15em; text-transform:uppercase; color:var(--c, var(--sage-light)); margin-bottom:5px}
+  .foam-body h4{font-family:var(--serif); font-size:1.2rem; font-weight:500; margin:0 0 6px}
+  .foam-body p{font-size:.7rem; color:var(--muted); margin:0 0 8px}
+  .foam-action{font-size:.66rem; padding-top:8px; border-top:1px solid var(--line); color:var(--cream-soft)}
+
+  /* ===== ПРИЧИНЫ ===== */
+  .cause-list{display:grid; gap:9px; margin-bottom:14px}
+  .cause-item{
+    display:grid;
+    grid-template-columns:34px 1fr 48px;
+    gap:12px;
+    align-items:center;
+    padding:11px 14px;
+    background:var(--bg);
+    border:1px solid var(--line);
+  }
+  .cause-num{font-family:var(--serif); font-size:.98rem; color:var(--sage-light)}
+  .cause-name{font-size:.74rem; color:var(--cream); margin-bottom:6px}
+  .cause-track{height:4px; background:rgba(238,242,234,.12)}
+  .cause-fill{height:100%; background:var(--sage-light)}
+  .cause-pct{font-family:var(--serif); font-size:1.2rem; color:var(--sage-light); text-align:right}
+
+  /* ===== ЧЕК-ЛИСТ ===== */
+  .progress-line{display:flex; align-items:center; gap:14px; margin-bottom:18px}
+  .p-track{flex:1; height:4px; background:rgba(238,242,234,.12)}
+  .p-fill{height:100%; width:0; background:var(--sage-light); transition:width .25s}
+  .p-count{font-family:var(--serif); font-size:1.05rem; color:var(--sage-light)}
+  .check-grid{display:grid; gap:9px}
+  .check-row{
+    display:flex;
+    gap:13px;
+    align-items:flex-start;
+    padding:13px 16px;
+    background:var(--bg);
+    border:1px solid var(--line);
+    cursor:pointer;
+    transition:border-color .2s;
+  }
+  .check-row:hover{border-color:var(--sage-light)}
+  .check-row input{
+    appearance:none;
+    width:18px; height:18px;
+    border:1px solid var(--sage-light);
+    background:transparent;
+    position:relative;
+    margin-top:2px;
+    flex:0 0 auto;
+    cursor:pointer;
+  }
+  .check-row input:checked{background:var(--sage-light); border-color:var(--sage-light)}
+  .check-row input:checked::after{
+    content:"✓";
+    position:absolute;
+    inset:0;
+    color:#101a13;
+    font-size:12px;
+    font-weight:700;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .check-row.done{opacity:.55}
+  .check-row.done .check-txt{text-decoration:line-through}
+  .check-txt{font-size:.76rem; color:var(--cream-soft)}
+  .check-txt b{color:var(--cream); font-weight:500}
+
+  /* ===== ИСТОЧНИКИ ===== */
+  .src-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:12px}
+  .src-card{padding:16px 18px; border:1px solid var(--line); background:var(--bg); border-left:3px solid var(--sage)}
+  .src-tag{font-size:.58rem; letter-spacing:.15em; text-transform:uppercase; color:var(--sage-light); margin-bottom:4px}
+  .src-card h4{font-family:var(--serif); font-size:1.08rem; font-weight:500; margin:0 0 4px}
+  .src-card p{margin:0; font-size:.7rem; color:var(--muted)}
+
+  .final-dark{
+    background:radial-gradient(circle at 35% 45%, rgba(142,159,134,.18), transparent 55%), #0e1713;
+    border:1px solid var(--line);
+    padding:42px 28px;
+    text-align:center;
+    margin-top:14px;
+  }
+  .final-dark .script{font-family:var(--serif); font-size:clamp(1.3rem, 2.4vw, 1.9rem); margin:0 0 8px}
+  .final-dark .sub{font-size:.72rem; color:var(--muted); margin:0}
+
+  footer.footer{
+    padding:16px 22px;
+    background:#0b1210;
+    border-top:1px solid var(--line);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+    font-size:.64rem;
+    color:var(--muted);
+  }
+
+  /* ===== SVG СХЕМЫ ===== */
+  svg.diagram{width:100%; height:auto; display:block}
+  .diagram-scroll{overflow-x:auto; -webkit-overflow-scrolling:touch; padding-bottom:4px; min-width:0}
+  .scroll-hint{display:none}
+  .node{fill:#15221d; stroke:rgba(238,242,234,.3); stroke-width:1}
+  .node-sage{fill:#8e9f86; stroke:#2c3c28; stroke-width:1}
+  .node-bad{fill:rgba(208,125,112,.16); stroke:#d07d70; stroke-width:1.2}
+  .t-main{fill:#eef2ea; font-family:var(--sans); font-size:11px}
+  .t-dark{fill:#101a13; font-family:var(--sans); font-size:11px}
+  .t-sub{fill:#9aa897; font-family:var(--sans); font-size:9px}
+  .t-serif{fill:#eef2ea; font-family:var(--serif); font-size:14px}
+  .link{stroke:rgba(238,242,234,.4); stroke-width:1.3; fill:none}
+  .link-dark{stroke:#2c3c28; stroke-width:1.5; fill:none}
+
+  /* ===== МОБИЛЬНЫЕ ВЕРТИКАЛЬНЫЕ СХЕМЫ (скрыты на десктопе) ===== */
+  .mflow{display:none; flex-direction:column; gap:0}
+  .mflow-causes{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+  .mflow-causes span{
+    display:block;
+    padding:9px 10px;
+    border:1px solid var(--line);
+    background:#15221d;
+    font-size:.72rem;
+    color:#eef2ea;
+    line-height:1.35;
+  }
+  .mflow-arrow{text-align:center; color:var(--sage-light); font-size:1.05rem; line-height:1.5; padding:2px 0}
+  .mflow-arrow.mflow-bad{color:#d07d70}
+  .mflow-node{
+    padding:13px 14px;
+    border:1px solid var(--line);
+    background:#15221d;
+    font-size:.78rem;
+    text-align:center;
+    color:#eef2ea;
+    line-height:1.4;
+  }
+  .mflow-node b{display:block; font-family:var(--serif); font-size:1.08rem; font-weight:600; margin-bottom:2px}
+  .mflow-node small{display:block; color:var(--muted); font-size:.66rem}
+  .mflow-sage{background:var(--sage); color:#101a13; border-color:#2c3c28}
+  .mflow-sage small{color:#223020}
+  .mflow-bad{border-color:#d07d70}
+
+  .msteps{display:none; flex-direction:column; gap:0}
+  .mstep{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:11px 12px;
+    border:1px solid #2c3c28;
+    background:rgba(16,26,19,.14);
+    color:#101a13;
+    font-size:.8rem;
+    font-weight:500;
+  }
+  .mstep span{
+    display:inline-flex;
+    width:22px; height:22px;
+    align-items:center;
+    justify-content:center;
+    border-radius:50%;
+    background:#2c3c28;
+    color:#eef2ea;
+    font-size:.64rem;
+    font-weight:600;
+    flex:0 0 auto;
+  }
+  .mstep-arrow{text-align:center; color:#2c3c28; line-height:1.4; font-size:.95rem}
+  .mstep-final{background:#2c3c28; color:#eef2ea; border-color:#2c3c28}
+  .mstep-final span{background:#eef2ea; color:#2c3c28}
+
+  /* ===== ПЛАНШЕТ / МОБИЛЬНЫЙ (<=1024px) ===== */
+  @media (max-width:1024px){
+    .hero-top,.grid-2,.grid-split,.svi-grid{grid-template-columns:1fr}
+    .meta-strip{grid-template-columns:repeat(3,1fr)}
+    .arch-row{grid-template-columns:repeat(2,1fr)}
+    .consequences-grid{grid-template-columns:1fr}
+    .vertical-text{writing-mode:horizontal-tb; transform:none; margin:6px 0}
+    .foam-grid,.src-grid,.ind-grid{grid-template-columns:repeat(2,1fr)}
+    .legend-grid{grid-template-columns:repeat(2,1fr)}
+    .split-left{border-right:none; border-bottom:1px solid var(--line)}
+    .visual-box{min-height:220px}
+    .cons-photo{height:180px}
+  }
+
+  /* ===== ТЕЛЕФОН (<=768px) ===== */
+  @media (max-width:768px){
+    header.topbar{
+      flex-direction:column;
+      align-items:stretch;
+      gap:8px;
+      padding:10px 12px;
+    }
+    .brand{justify-content:center; font-size:1rem; letter-spacing:.12em}
+    .tabs-bar{
+      width:100%;
+      padding:2px 0 4px;
+      border-top:1px solid var(--line);
+      gap:2px;
+    }
+    .tab-btn{font-size:.62rem; padding:10px 12px; min-height:38px}
+    .tab-btn[aria-selected="true"]::after{left:12px; right:12px}
+
+    .tab-panel{padding:10px}
+    .spread{gap:10px}
+
+    .hero-top{padding:18px; gap:14px}
+    .hero-title{font-size:clamp(1.8rem, 8vw, 2.5rem)}
+    .hero-intro{font-size:.78rem}
+    .hero-intro p{margin-bottom:10px !important}
+
+    .page-head{
+      flex-wrap:wrap;
+      align-items:flex-start;
+      gap:6px;
+      padding:6px 2px 12px;
+    }
+    .page-head h2{font-size:1.7rem}
+    .page-num{font-size:.95rem}
+    .page-lead{font-size:.76rem; margin:0 2px 4px}
+
+    .meta-strip{grid-template-columns:repeat(2,1fr)}
+    .meta-strip > div{padding:9px 10px}
+    .meta-strip span{font-size:.98rem}
+    .meta-strip b{font-size:.52rem}
+
+    .sage-box,.dark-box{padding:18px}
+    .sage-box h3,.dark-box h3{font-size:1.35rem}
+
+    .arch-row{gap:8px}
+    .arch-card{border-radius:56px 56px 6px 6px; padding:12px 6px 9px}
+    .arch-cap{font-size:.78rem}
+    .arch-sub{font-size:.52rem}
+
+    .classification-grid{grid-template-columns:1fr}
+    .classification-grid > div{font-size:.7rem}
+    .legend-grid{grid-template-columns:1fr}
+    .legend-grid > div{font-size:.72rem}
+
+    .foam-grid,.src-grid,.ind-grid{grid-template-columns:1fr}
+    .consequences-grid{padding:18px; gap:12px}
+    .cons-photo{height:170px}
+
+    /* --- Таблицы в карточки --- */
+    .table-wrap{overflow:visible; background:transparent; border:none}
+    .table-wrap table{min-width:0; width:100%; font-size:.72rem}
+    .table-wrap thead{display:none}
+    .table-wrap tbody,.table-wrap tr,.table-wrap th,.table-wrap td{display:block; width:100%}
+    .table-wrap tbody tr{
+      border:1px solid var(--line);
+      background:#101914;
+      margin-bottom:10px;
+      padding:8px 0;
+    }
+    .table-wrap tbody tr:last-child{margin-bottom:0}
+    .table-wrap tbody th{
+      width:auto;
+      background:transparent;
+      border-bottom:none;
+      padding:6px 14px 4px;
+      font-size:.62rem;
+      color:var(--sage-light);
+    }
+    .table-wrap tbody td{
+      border-bottom:1px solid var(--line);
+      padding:9px 14px;
+      font-size:.74rem;
+      line-height:1.5;
+    }
+    .table-wrap tbody td:last-child{border-bottom:none}
+    .table-wrap tbody td::before{
+      content:attr(data-label);
+      display:block;
+      font-family:var(--sans);
+      font-size:.56rem;
+      letter-spacing:.12em;
+      text-transform:uppercase;
+      color:var(--sage-light);
+      margin-bottom:3px;
+    }
+    .table-wrap tbody tr:hover td{background:transparent}
+
+    /* --- Широкие SVG: на мобильном скрываем, вместо них вертикальные схемы --- */
+    .diagram-scroll{overflow-x:auto; -webkit-overflow-scrolling:touch; padding-bottom:4px}
+    .diagram-scroll svg.diagram.wide{min-width:680px}
+    .diagram-scroll svg.diagram.medium{min-width:420px}
+    .scroll-hint{display:block; font-size:.6rem; color:var(--muted); text-align:right; margin-top:2px; font-style:italic}
+
+    .desktop-only{display:none !important}
+    .mflow{display:flex}
+    .msteps{display:flex}
+
+    .svi-name{font-size:1.05rem}
+    .svi-val{font-size:1.15rem}
+    .svi-cap{font-size:.7rem}
+
+    .cause-item{grid-template-columns:28px 1fr 42px; padding:10px 12px}
+    .cause-name{font-size:.72rem}
+    .cause-pct{font-size:1.05rem}
+
+    /* --- Чек-лист: увеличенные touch-зоны и читаемый текст --- */
+    .check-grid{gap:10px}
+    .check-row{
+      padding:14px;
+      gap:12px;
+      align-items:flex-start;
+    }
+    .check-row input{
+      width:22px; height:22px;
+      margin-top:1px;
+      border-radius:4px;
+    }
+    .check-row input:checked::after{font-size:14px}
+    .check-txt{font-size:.8rem; line-height:1.55}
+    .check-txt b{color:var(--cream)}
+    .progress-line{gap:10px; margin-bottom:14px}
+    .p-count{font-size:1rem; min-width:52px}
+
+    .src-card{padding:14px 16px}
+    .src-card h4{font-size:1.02rem}
+    .src-card p,.foam-body p,.ind-card p{font-size:.74rem}
+
+    .final-dark{padding:28px 18px}
+    .final-dark .sub{font-size:.76rem}
+
+    footer.footer{
+      padding:14px 16px;
+      flex-direction:column;
+      align-items:flex-start;
+      gap:6px;
+      font-size:.66rem;
+    }
+  }
+
+  @media (max-width:420px){
+    body{padding:6px 4px 22px}
+    .meta-strip{grid-template-columns:1fr 1fr}
+    .arch-row{grid-template-columns:1fr 1fr}
+    .svi-top{flex-wrap:wrap; gap:4px}
+    .mflow-causes{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<div class="magazine">
+
+  <!-- ===== ВЕРХНЯЯ ПАНЕЛЬ ===== -->
+  <header class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+        <path d="M12 2 L20 19 H4 Z"/>
+        <path d="M12 8 L16.5 19 H7.5 Z" opacity=".6"/>
+      </svg>
+      Sludge Atlas
+    </div>
+
+    <div class="tabs-bar" role="tablist" aria-label="Разделы справочника">
+      <button class="tab-btn" role="tab" id="tab-forms"     aria-controls="panel-forms"     aria-selected="true"  data-tab="forms">Формы</button>
+      <button class="tab-btn" role="tab" id="tab-table"     aria-controls="panel-table"     aria-selected="false" data-tab="table">Сравнение</button>
+      <button class="tab-btn" role="tab" id="tab-svi"       aria-controls="panel-svi"       aria-selected="false" data-tab="svi">SVI</button>
+      <button class="tab-btn" role="tab" id="tab-path"      aria-controls="panel-path"      aria-selected="false" data-tab="path">Патогенез</button>
+      <button class="tab-btn" role="tab" id="tab-foam"      aria-controls="panel-foam"      aria-selected="false" data-tab="foam">Пена</button>
+      <button class="tab-btn" role="tab" id="tab-causes"    aria-controls="panel-causes"    aria-selected="false" data-tab="causes">Причины</button>
+      <button class="tab-btn" role="tab" id="tab-checklist" aria-controls="panel-checklist" aria-selected="false" data-tab="checklist">Чек-лист</button>
+      <button class="tab-btn" role="tab" id="tab-sources"   aria-controls="panel-sources"   aria-selected="false" data-tab="sources">Источники</button>
+    </div>
+  </header>
+
+  <!-- ================= ВКЛАДКА 1: ФОРМЫ ================= -->
+  <section class="tab-panel active" id="panel-forms" role="tabpanel" aria-labelledby="tab-forms">
+    <div class="spread">
+
+      <div class="hero-top">
+        <h1 class="hero-title">
+          Активный ил:<br>
+          структура, диагностика<br>
+          и формы деградации
+        </h1>
+        <div class="hero-intro">
+          <p style="margin:0 0 10px">
+            <b>Активный ил</b> — гетерогенная микробная экосистема, формирующая флокулы в аэротенках.
+            Основу биоценоза составляют хлопьеобразующие гетеротрофы (Zoogloea spp. и др.),
+            нитчатые бактерии, простейшие и метазоа. Устойчивость флокуляции определяется балансом
+            скорости роста микроорганизмов, гидродинамикой и нагрузкой по органическому веществу.
+          </p>
+          <p style="margin:0">
+            Диагностика нарушений базируется на морфологии хлопьев, иловом индексе (SVI),
+            микроскопии (индекс нитей, FI), концентрации растворённого кислорода (DO)
+            и возрасте ила (MCRT).
+          </p>
+        </div>
+      </div>
+
+      <div class="meta-strip">
+        <div><span>SVI</span><b>мл/г</b></div>
+        <div><span>DO</span><b>мг/л</b></div>
+        <div><span>F/M</span><b>кг БПК₅/(кг MLSS·сут)</b></div>
+        <div><span>MCRT</span><b>сут</b></div>
+        <div><span>FI</span><b>индекс нитей</b></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="sage-box">
+          <div>
+            <div class="kicker">Классификация деградации флокул</div>
+            <h3>Четыре сценария нарушения</h3>
+            <p>
+              Нарушения классифицируют по доминирующему механизму: разрастание нитчатых бактерий
+              (filamentous bulking), избыточная продукция экзополисахаридов (zoogloeal bulking),
+              диспергирование хлопьев (pin-point floc) и пенообразование (foaming).
+            </p>
+          </div>
+
+          <div class="arch-row">
+            <div class="arch-card" onclick="activate('table')">
+              <div class="arch-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M4 18 C 8 4, 16 4, 20 18"/><path d="M8 18 C 10 10, 14 10, 16 18"/>
+                </svg>
+              </div>
+              <div class="arch-cap">Нитчатое<span class="arch-sub">Filamentous</span></div>
+            </div>
+
+            <div class="arch-card" onclick="activate('causes')">
+              <div class="arch-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <ellipse cx="12" cy="12" rx="8" ry="5"/><circle cx="10" cy="12" r="2"/><circle cx="15" cy="12" r="2"/>
+                </svg>
+              </div>
+              <div class="arch-cap">Вязкое<span class="arch-sub">Zoogloeal</span></div>
+            </div>
+
+            <div class="arch-card" onclick="activate('svi')">
+              <div class="arch-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <circle cx="7" cy="15" r="2"/><circle cx="12" cy="11" r="2"/><circle cx="17" cy="15" r="2"/>
+                </svg>
+              </div>
+              <div class="arch-cap">Пин-флок<span class="arch-sub">Pin-point</span></div>
+            </div>
+
+            <div class="arch-card" onclick="activate('foam')">
+              <div class="arch-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <circle cx="8" cy="9" r="3"/><circle cx="15" cy="8" r="2.5"/><circle cx="12" cy="15" r="3"/>
+                </svg>
+              </div>
+              <div class="arch-cap">Пена<span class="arch-sub">Foaming</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-split">
+          <div class="visual-box split-left">
+            <svg viewBox="0 0 360 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Схема структуры флокулы">
+              <rect width="360" height="300" fill="#15221d"/>
+              <ellipse cx="180" cy="150" rx="125" ry="92" fill="rgba(142,159,134,.10)" stroke="#4d5e48" stroke-dasharray="3 3"/>
+              <ellipse cx="180" cy="150" rx="78" ry="56" fill="#24382e" stroke="#8e9f86"/>
+              <g fill="#8e9f86" opacity=".8">
+                <circle cx="150" cy="135" r="10"/><circle cx="185" cy="145" r="12"/>
+                <circle cx="210" cy="132" r="9"/><circle cx="170" cy="168" r="11"/>
+                <circle cx="205" cy="165" r="8"/>
+              </g>
+              <g stroke="#aebca6" stroke-width="1.4" fill="none">
+                <path d="M120 120 C 70 90, 50 60, 40 30"/>
+                <path d="M235 110 C 290 80, 310 55, 325 25"/>
+                <path d="M120 190 C 70 220, 50 250, 35 285"/>
+                <path d="M245 195 C 295 220, 315 240, 330 275"/>
+              </g>
+              <g font-family="Plus Jakarta Sans" font-size="8" fill="#c9d3c4">
+                <text x="18" y="22">filament</text>
+                <text x="18" y="288">EPS matrix</text>
+                <text x="266" y="288">floc core</text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="sage-box" style="padding:20px">
+            <div>
+              <div style="font-size:.56rem; letter-spacing:.14em; text-transform:uppercase; color:#2c3c28; text-align:right;">
+                Структура флокулы
+              </div>
+              <div class="num-block">01 /</div>
+              <h3 style="text-align:right; font-size:1.32rem">Архитектура хлопка</h3>
+            </div>
+            <div>
+              <p style="text-align:right; font-size:.69rem">
+                Флокула — микробные клетки, иммобилизованные в матрице внеклеточных полимерных веществ (EPS).
+                Нитчатые бактерии формируют каркас, хлопьеобразующие — плотное ядро. Соотношение групп
+                определяет SVI и седиментационные свойства.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="dark-box">
+          <div>
+            <h3>Классификация нарушений</h3>
+            <div class="classification-grid">
+              <div>
+                <b style="font-family:var(--serif); color:var(--sage-light); font-size:.95rem">01</b>
+                <b>Filamentous bulking.</b> Sphaerotilus natans, Type 021N, Thiothrix spp.; SVI &gt; 150–200; FI &gt; 2.
+              </div>
+              <div>
+                <b style="font-family:var(--serif); color:var(--sage-light); font-size:.95rem">02</b>
+                <b>Zoogloeal bulking.</b> Zoogloea ramigera; высокий soluble COD; избыток EPS; SVI до 240+.
+              </div>
+              <div>
+                <b style="font-family:var(--serif); color:var(--sage-light); font-size:.95rem">03</b>
+                <b>Pin-point floc.</b> Диспергированные клетки; высокий MCRT; низкая F/M; частицы &lt; 0.8 мм.
+              </div>
+              <div>
+                <b style="font-family:var(--serif); color:var(--sage-light); font-size:.95rem">04</b>
+                <b>Foaming.</b> Nocardia spp., Microthrix parvicella, Gordonia spp.; ПАВ, жиры; пена.
+              </div>
+            </div>
+          </div>
+
+          <div style="font-size:.68rem; color:var(--muted); text-align:right; font-style:italic; font-family:var(--serif)">
+            Нарушение флокуляции снижает эффективность осветления.
+          </div>
+        </div>
+
+        <div class="consequences-grid">
+          <div>
+            <h3 style="font-family:var(--serif); font-weight:500; font-size:1.45rem; text-transform:uppercase; margin:0 0 8px;">
+              Последствия и управление
+            </h3>
+            <p style="font-size:.7rem; margin:0 0 8px; color:#223020;">
+              Вынос взвешенных веществ (SS) и ХПК с effluent; снижение прозрачности;
+              перерасход флокулянтов; риск вторичного загрязнения.
+            </p>
+            <div style="font-size:.62rem; color:#2d3d2a; line-height:1.5">
+              Управление: коррекция DO, F/M, MCRT, баланса N/P; биоселекторы;
+              реагентная обработка (катионный полимер ≈ 40 мг/л).
+            </div>
+          </div>
+          <div class="vertical-text">Управление процессом</div>
+          <div class="cons-photo">
+            <svg viewBox="0 0 260 260" preserveAspectRatio="xMidYMid slice">
+              <rect width="260" height="260" fill="#0e1713"/>
+              <g fill="none" stroke="#8e9f86" stroke-opacity=".55" stroke-width="1.2">
+                <path d="M20 180 Q130 150 240 180"/>
+                <path d="M20 205 Q130 178 240 205"/>
+                <path d="M20 230 Q130 205 240 230"/>
+              </g>
+              <g fill="#aebca6" opacity=".35">
+                <circle cx="70" cy="85" r="22"/>
+                <circle cx="140" cy="70" r="30"/>
+                <circle cx="200" cy="95" r="18"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="dark-box">
+        <h3>Количественные критерии диагностики</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Параметр</th>
+                <th>Целевой диапазон / норма</th>
+                <th>Диагностический признак</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>SVI, мл/г</th>
+                <td data-label="Норма / диапазон">100–150</td>
+                <td data-label="Диагностический признак">&gt; 150–200 — нитчатое; до 240+ — вязкое; 400–600 — тяжёлое</td>
+              </tr>
+              <tr>
+                <th>DO, мг/л</th>
+                <td data-label="Норма / диапазон">≥ 2.0 (в аэротенке)</td>
+                <td data-label="Диагностический признак">&lt; 1.0 — селективное преимущество нитчатых бактерий</td>
+              </tr>
+              <tr>
+                <th>F/M, кг БПК₅/(кг MLSS·сут)</th>
+                <td data-label="Норма / диапазон">0.2–0.5</td>
+                <td data-label="Диагностический признак">&gt; 0.5 — вязкое / молодой ил; &lt; 0.1 — pin-point / старый ил</td>
+              </tr>
+              <tr>
+                <th>MCRT, сут</th>
+                <td data-label="Норма / диапазон">5–15 (зависит от T)</td>
+                <td data-label="Диагностический признак">низкий — белая пена; высокий — тёмная пена, pin-point</td>
+              </tr>
+              <tr>
+                <th>FI (0–5)</th>
+                <td data-label="Норма / диапазон">1–2</td>
+                <td data-label="Диагностический признак">&gt; 2–3 — нитчатое вспухание</td>
+              </tr>
+              <tr>
+                <th>pH</th>
+                <td data-label="Норма / диапазон">6.5–8.5</td>
+                <td data-label="Диагностический признак">&lt; 6.0 — риск нарушения флокуляции</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="dark-box">
+        <h3>Микробиологические индикаторы</h3>
+        <div class="ind-grid">
+          <div class="ind-card" style="--c:#aebca6">
+            <div class="ind-tag">Filamentous</div>
+            <h4>Нитчатые формы</h4>
+            <p><i>Sphaerotilus natans</i>, Type 021N, <i>Thiothrix</i> spp., <i>Microthrix parvicella</i>; низкий DO, низкая F/M, дефицит N/P.</p>
+          </div>
+          <div class="ind-card" style="--c:#d6c7a1">
+            <div class="ind-tag">Zoogloeal</div>
+            <h4>Слизистые формы</h4>
+            <p><i>Zoogloea ramigera</i>, <i>Zoogloea</i> spp.; высокий soluble COD, дефицит N/P; избыточная продукция EPS.</p>
+          </div>
+          <div class="ind-card" style="--c:#c9b98f">
+            <div class="ind-tag">Pin-point</div>
+            <h4>Диспергирование</h4>
+            <p>Минерализованные частицы, свободные клетки; высокий MCRT, низкая F/M, переокисление ила.</p>
+          </div>
+          <div class="ind-card" style="--c:#d07d70">
+            <div class="ind-tag">Foaming</div>
+            <h4>Пенообразование</h4>
+            <p><i>Nocardia amarae</i>, <i>Microthrix parvicella</i>, <i>Gordonia</i> spp.; ПАВ, жиры, низкая F/M.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= ВКЛАДКА 2: СРАВНЕНИЕ ================= -->
+  <section class="tab-panel" id="panel-table" role="tabpanel" aria-labelledby="tab-table">
+    <div class="spread">
+      <div class="page-head">
+        <div>
+          <div class="kicker">Сравнительная матрица · 4 формы</div>
+          <h2>Сравнение форм</h2>
+        </div>
+        <div class="page-num">02 / 08</div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Параметр</th>
+              <th>Нитчатое вспухание</th>
+              <th>Вязкое вспухание</th>
+              <th>Пин-флок</th>
+              <th>Вспенивание</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>Признаки хлопьев</th>
+              <td data-label="Нитчатое вспухание">Рыхлые, объёмные; нити выступают за пределы хлопка; плохо осаждаются</td>
+              <td data-label="Вязкое вспухание">Слизистые, студенистые; избыток экзополисахаридов; не сжимаются</td>
+              <td data-label="Пин-флок">Мелкие плотные гранулы &lt; 0.8 мм; не слипаются; мутный надосадочный слой</td>
+              <td data-label="Вспенивание">Пена: белая свежая (молодой ил) или тёмная жирная (старый ил)</td>
+            </tr>
+            <tr>
+              <th>Биоценоз</th>
+              <td data-label="Нитчатое вспухание">Sphaerotilus, Type 021N, Thiothrix и др. нитчатые бактерии</td>
+              <td data-label="Вязкое вспухание">Zoogloea ramigera (избыток слизи); при дефиците N/P — др. бактерии</td>
+              <td data-label="Пин-флок">Старый ил; минерализованные, «переокисленные» частицы</td>
+              <td data-label="Вспенивание">Nocardia, Microthrix parvicella (тёмная пена); ПАВ (белая пена)</td>
+            </tr>
+            <tr>
+              <th>Причины</th>
+              <td data-label="Нитчатое вспухание">DO &lt; 1.0 мг/л; низкая нагрузка; дисбаланс N/P; колебания pH; застойные зоны</td>
+              <td data-label="Вязкое вспухание">Высокая нагрузка растворимыми орг. веществами (крахмал, ацетат); дефицит N/P</td>
+              <td data-label="Пин-флок">Высокий возраст ила (MCRT); низкая нагрузка; избыточный возврат ила</td>
+              <td data-label="Вспенивание">Молодой ил (избыточный сброс); старый ил (недостаточный сброс); ПАВ; жиры</td>
+            </tr>
+            <tr>
+              <th>Последствия</th>
+              <td data-label="Нитчатое вспухание">SVI &gt; 150; вынос ила во вторичный отстойник; рост SS, COD; затраты на обезвоживание</td>
+              <td data-label="Вязкое вспухание">SVI до 240; подъём уровня ила; вынос взвешенных веществ; нужны флокулянты</td>
+              <td data-label="Пин-флок">Высокая мутность effluent; проскок мелких частиц; потеря биомассы</td>
+              <td data-label="Вспенивание">Перелив пены; разнос ветром; потеря ила; снижение эффективности дезинфекции</td>
+            </tr>
+            <tr>
+              <th>Меры</th>
+              <td data-label="Нитчатое вспухание">Повысить DO до &gt; 1.0–2.0 мг/л; корректировать нагрузку; добавить N/P; биоселекторы; осторожное хлорирование возвратного ила</td>
+              <td data-label="Вязкое вспухание">Снизить нагрузку; корректировать N/P; катионный полимер (≈40 мг/л); контроль возраста ила</td>
+              <td data-label="Пин-флок">Увеличить сброс избыточного ила; снизить возврат ила; снизить аэрацию (DO ≈ 1.0)</td>
+              <td data-label="Вспенивание">Белая пена: уменьшить сброс ила. Тёмная: увеличить сброс. Хлорирование поверхности; пеногасители</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="sage-box">
+        <div class="kicker">Визуальная легенда</div>
+        <div class="legend-grid">
+          <div>
+            <div style="font-family:var(--serif); font-size:1.1rem; font-weight:600">01 · Filamentous</div>
+            <p style="font-size:.66rem">Нити как каркас вокруг хлопка → SVI &gt; 150 → вынос ила.</p>
+          </div>
+          <div>
+            <div style="font-family:var(--serif); font-size:1.1rem; font-weight:600">02 · Zoogloeal</div>
+            <p style="font-size:.66rem">Слизистая оболочка Zoogloea → SVI до 240 → нужны флокулянты.</p>
+          </div>
+          <div>
+            <div style="font-family:var(--serif); font-size:1.1rem; font-weight:600">03 · Pin-point</div>
+            <p style="font-size:.66rem">Минерализованные гранулы &lt; 0.8 мм → мутный effluent.</p>
+          </div>
+          <div>
+            <div style="font-family:var(--serif); font-size:1.1rem; font-weight:600">04 · Foaming</div>
+            <p style="font-size:.66rem">Белая (молодой ил) / тёмная (старый ил, Nocardia).</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ВКЛАДКА 3: SVI ================= -->
+  <section class="tab-panel" id="panel-svi" role="tabpanel" aria-labelledby="tab-svi">
+    <div class="spread">
+      <div class="page-head">
+        <div>
+          <div class="kicker">Иловый индекс · Интегральный показатель</div>
+          <h2>Шкала SVI</h2>
+        </div>
+        <div class="page-num">03 / 08</div>
+      </div>
+
+      <div class="svi-grid">
+        <div class="svi-list">
+          <div>
+            <div class="svi-top"><span class="svi-name">Норма</span><span class="svi-val">100–150</span></div>
+            <div class="svi-track"><div class="svi-fill" data-w="25"></div></div>
+            <div class="svi-cap">Хорошее осаждение, прозрачный effluent</div>
+          </div>
+          <div>
+            <div class="svi-top"><span class="svi-name">Нитчатое вспухание</span><span class="svi-val">&gt; 150–200</span></div>
+            <div class="svi-track"><div class="svi-fill" data-w="45"></div></div>
+            <div class="svi-cap">Нити препятствуют сближению хлопьев</div>
+          </div>
+          <div>
+            <div class="svi-top"><span class="svi-name">Вязкое вспухание</span><span class="svi-val">до 240+</span></div>
+            <div class="svi-track"><div class="svi-fill" data-w="60"></div></div>
+            <div class="svi-cap">Слизь удерживает воду, хлопья не сжимаются</div>
+          </div>
+          <div>
+            <div class="svi-top"><span class="svi-name">Тяжёлое нарушение</span><span class="svi-val">400–600</span></div>
+            <div class="svi-track"><div class="svi-fill" data-w="86"></div></div>
+            <div class="svi-cap">Плохое осаждение, критический вынос ила</div>
+          </div>
+          <p class="svi-cap">
+            Шкала INTI (Аргентина): 50–200 — хорошее; 200–400 — среднее; 400–600 — плохое.
+          </p>
+        </div>
+
+        <div class="sage-box">
+          <h3>Осаждение во вторичном отстойнике</h3>
+          <div class="diagram-scroll">
+            <svg class="diagram medium" viewBox="0 0 440 320" aria-label="Схема отстойника">
+              <defs>
+                <marker id="mSage" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M0 0 L10 5 L0 10 z" fill="#2c3c28"/>
+                </marker>
+              </defs>
+              <path d="M60 40 L60 250 Q60 280 90 280 L350 280 Q380 280 380 250 L380 40"
+                    fill="rgba(16,26,19,.16)" stroke="#2c3c28" stroke-width="1.3"/>
+              <line x1="60" y1="66" x2="380" y2="66" stroke="#2c3c28" stroke-dasharray="4 4"/>
+              <text class="t-dark" x="70" y="58">Уровень воды</text>
+
+              <rect x="74" y="215" width="292" height="52" fill="rgba(44,60,40,.25)" stroke="#1a291b"/>
+              <text class="t-dark" x="92" y="245">Норма: чёткая граница ила</text>
+
+              <path d="M74 118 Q150 105 220 120 T366 116 L366 168 Q290 178 220 166 T74 172 Z"
+                    fill="rgba(16,26,19,.22)" stroke="#1a291b" stroke-width="1.4"/>
+              <text class="t-dark" x="88" y="148">Вспухание: подъём уровня, рыхлый слой</text>
+
+              <path d="M402 220 L402 130" stroke="#2c3c28" stroke-width="1.6" fill="none" marker-end="url(#mSage)"/>
+              <text class="t-dark" x="410" y="180" transform="rotate(90 410 180)">вынос ила</text>
+            </svg>
+          </div>
+          <div class="scroll-hint">↔ Схема прокручивается горизонтально</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ВКЛАДКА 4: ПАТОГЕНЕЗ ================= -->
+  <section class="tab-panel" id="panel-path" role="tabpanel" aria-labelledby="tab-path">
+    <div class="spread">
+      <div class="page-head">
+        <div>
+          <div class="kicker">Механизм развития · Нитчатое вспухание</div>
+          <h2>Патогенез</h2>
+        </div>
+        <div class="page-num">04 / 08</div>
+      </div>
+      <p class="page-lead">
+        Причинно-следственная цепочка: от дефицита кислорода и нагрузки — к разрастанию нитей и выносу ила.
+      </p>
+
+      <div class="dark-box">
+        <!-- Десктопная широкая схема -->
+        <div class="diagram-scroll desktop-only">
+          <svg class="diagram wide" viewBox="0 0 980 380" aria-label="Схема патогенеза нитчатого вспухания">
+            <defs>
+              <marker id="arrSage" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M0 0 L10 5 L0 10 z" fill="#aebca6"/>
+              </marker>
+            </defs>
+
+            <rect class="node" x="20" y="20" width="215" height="44" rx="4"/>
+            <text class="t-main" x="38" y="47">DO &lt; 1.0 мг/л</text>
+
+            <rect class="node" x="20" y="80" width="215" height="44" rx="4"/>
+            <text class="t-main" x="38" y="107">Низкая органическая нагрузка</text>
+
+            <rect class="node" x="20" y="140" width="215" height="44" rx="4"/>
+            <text class="t-main" x="38" y="167">Дисбаланс N / P</text>
+
+            <rect class="node" x="20" y="200" width="215" height="44" rx="4"/>
+            <text class="t-main" x="38" y="227">Колебания pH · застойные зоны</text>
+
+            <path class="link" d="M235 42 C 300 42, 315 130, 380 160" marker-end="url(#arrSage)"/>
+            <path class="link" d="M235 102 C 300 102, 315 145, 380 172" marker-end="url(#arrSage)"/>
+            <path class="link" d="M235 162 C 300 162, 325 170, 380 180" marker-end="url(#arrSage)"/>
+            <path class="link" d="M235 222 C 300 222, 320 195, 380 188" marker-end="url(#arrSage)"/>
+
+            <rect class="node node-sage" x="380" y="140" width="230" height="72" rx="4"/>
+            <text class="t-dark" x="402" y="170" font-weight="600">Нитчатые бактерии</text>
+            <text class="t-dark" x="402" y="192" font-size="9">получают селективное преимущество</text>
+
+            <path class="link" d="M495 212 L495 250" marker-end="url(#arrSage)"/>
+            <rect class="node node-bad" x="380" y="250" width="230" height="50" rx="4"/>
+            <text class="t-main" x="402" y="280">Нити растут за пределы хлопка</text>
+
+            <path class="link" d="M610 275 L675 275" marker-end="url(#arrSage)"/>
+            <rect class="node node-bad" x="675" y="238" width="280" height="74" rx="4"/>
+            <text class="t-serif" x="698" y="268">SVI ↑ · осаждение ↓</text>
+            <text class="t-sub" x="698" y="292">вынос ила · мутный effluent</text>
+          </svg>
+        </div>
+        <div class="scroll-hint desktop-only">↔ Схема прокручивается горизонтально</div>
+
+        <!-- Мобильная вертикальная схема -->
+        <div class="mflow" aria-label="Схема патогенеза (мобильная версия)">
+          <div class="mflow-causes">
+            <span>DO &lt; 1.0 мг/л</span>
+            <span>Низкая нагрузка</span>
+            <span>Дисбаланс N / P</span>
+            <span>Колебания pH · застойные зоны</span>
+          </div>
+
+          <div class="mflow-arrow">↓</div>
+
+          <div class="mflow-node mflow-sage">
+            <b>Нитчатые бактерии</b>
+            <small>получают селективное преимущество</small>
+          </div>
+
+          <div class="mflow-arrow">↓</div>
+
+          <div class="mflow-node">
+            Нити растут за пределы хлопка
+          </div>
+
+          <div class="mflow-arrow mflow-bad">↓</div>
+
+          <div class="mflow-node mflow-bad">
+            <b>SVI ↑ · осаждение ↓</b>
+            <small>вынос ила · мутный effluent</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ВКЛАДКА 5: ПЕНА ================= -->
+  <section class="tab-panel" id="panel-foam" role="tabpanel" aria-labelledby="tab-foam">
+    <div class="spread">
+      <div class="page-head">
+        <div>
+          <div class="kicker">Экспресс-диагностика · Пенообразование</div>
+          <h2>Диагностика пены</h2>
+        </div>
+        <div class="page-num">05 / 08</div>
+      </div>
+
+      <div class="foam-grid">
+        <div class="foam-card" style="--c:#aebca6">
+          <div class="foam-thumb">
+            <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice">
+              <rect width="320" height="200" fill="#101a15"/>
+              <circle cx="120" cy="100" r="42" fill="rgba(174,188,166,.18)" stroke="#aebca6"/>
+              <circle cx="190" cy="115" r="48" fill="rgba(174,188,166,.14)" stroke="#aebca6"/>
+              <circle cx="240" cy="80" r="28" fill="rgba(174,188,166,.18)" stroke="#aebca6"/>
+            </svg>
+          </div>
+          <div class="foam-body">
+            <div class="foam-tag">Белая · свежая</div>
+            <h4>Ил слишком молодой</h4>
+            <p>Обильная белая пена, малое время пребывания ила, высокая доля молодых клеток.</p>
+            <div class="foam-action">Мера: уменьшить сброс избыточного ила.</div>
+          </div>
+        </div>
+
+        <div class="foam-card" style="--c:#d6c7a1">
+          <div class="foam-thumb">
+            <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice">
+              <rect width="320" height="200" fill="#14120e"/>
+              <path d="M40 130 C 100 75, 210 80, 285 125" fill="none" stroke="#d6c7a1" stroke-width="2"/>
+              <path d="M55 150 C 115 100, 205 105, 275 145" fill="none" stroke="#a89a76" stroke-width="1.5"/>
+              <circle cx="130" cy="95" r="20" fill="rgba(214,199,161,.2)"/>
+            </svg>
+          </div>
+          <div class="foam-body">
+            <div class="foam-tag">Тёмная · жирная</div>
+            <h4>Ил слишком старый</h4>
+            <p>Плотная тёмно-коричневая пена, накопление минерализованных частиц и продуктов лизиса.</p>
+            <div class="foam-action">Мера: увеличить сброс избыточного ила.</div>
+          </div>
+        </div>
+
+        <div class="foam-card" style="--c:#d07d70">
+          <div class="foam-thumb">
+            <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice">
+              <rect width="320" height="200" fill="#120e0d"/>
+              <g fill="none" stroke="#d07d70" stroke-width="1.5">
+                <circle cx="125" cy="95" r="16"/><circle cx="165" cy="82" r="12"/>
+                <circle cx="200" cy="105" r="17"/><circle cx="155" cy="125" r="13"/>
+              </g>
+            </svg>
+          </div>
+          <div class="foam-body">
+            <div class="foam-tag">Стойкая · с пузырями</div>
+            <h4>Nocardia / Microthrix</h4>
+            <p>Устойчивая пена, захватывающая хлопья; часто при жирах, ПАВ и низкой нагрузке.</p>
+            <div class="foam-action">Мера: поверхностное хлорирование, пеногаситель.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sage-box">
+        <h3>Схема выбора мер по цвету пены</h3>
+        <div class="diagram-scroll">
+          <svg class="diagram wide" viewBox="0 0 760 210" aria-label="Схема диагностики пены">
+            <rect class="node-sage" x="10" y="75" width="150" height="50" rx="4"/>
+            <text class="t-dark" x="26" y="98">Пена на</text>
+            <text class="t-dark" x="26" y="113">аэротенке</text>
+
+            <path class="link-dark" d="M160 95 C 210 95, 210 35, 270 35"/>
+            <path class="link-dark" d="M160 100 L 270 100"/>
+            <path class="link-dark" d="M160 105 C 210 105, 210 170, 270 170"/>
+
+            <rect class="node" x="270" y="10" width="190" height="46" rx="4"/>
+            <text class="t-main" x="284" y="30">Белая / свежая</text>
+            <text class="t-sub" x="284" y="45">ил молодой</text>
+
+            <rect class="node" x="270" y="76" width="190" height="46" rx="4"/>
+            <text class="t-main" x="284" y="96">Тёмная / жирная</text>
+            <text class="t-sub" x="284" y="111">ил старый</text>
+
+            <rect class="node" x="270" y="145" width="190" height="46" rx="4"/>
+            <text class="t-main" x="284" y="165">Стойкая с пузырями</text>
+            <text class="t-sub" x="284" y="180">Nocardia / Microthrix</text>
+
+            <path class="link-dark" d="M460 33 L 530 33"/>
+            <path class="link-dark" d="M460 99 L 530 99"/>
+            <path class="link-dark" d="M460 168 L 530 168"/>
+
+            <rect class="node-sage" x="530" y="10" width="210" height="46" rx="4"/>
+            <text class="t-dark" x="546" y="38">Уменьшить сброс ила</text>
+
+            <rect class="node-sage" x="530" y="76" width="210" height="46" rx="4"/>
+            <text class="t-dark" x="546" y="104">Увеличить сброс ила</text>
+
+            <rect class="node-sage" x="530" y="145" width="210" height="46" rx="4"/>
+            <text class="t-dark" x="546" y="173">Хлорирование / пеногаситель</text>
+          </svg>
+        </div>
+        <div class="scroll-hint">↔ Схема прокручивается горизонтально</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ВКЛАДКА 6: ПРИЧИНЫ ================= -->
+  <section class="tab-panel" id="panel-causes" role="tabpanel" aria-labelledby="tab-causes">
+    <div class="spread">
+      <div class="page-head">
+        <div>
+          <div class="kicker">Факторы вязкого вспухания</div>
+          <h2>Причины роста Zoogloea</h2>
+        </div>
+        <div class="page-num">06 / 08</div>
+      </div>
+
+      <div class="svi-grid">
+        <div>
+          <div class="cause-list">
+            <div class="cause-item">
+              <div class="cause-num">01</div>
+              <div>
+                <div class="cause-name">Высокая нагрузка растворимыми орг. веществами (крахмал, ацетат)</div>
+                <div class="cause-track"><div class="cause-fill" style="width:40%"></div></div>
+              </div>
+              <div class="cause-pct">40%</div>
+            </div>
+
+            <div class="cause-item">
+              <div class="cause-num">02</div>
+              <div>
+                <div class="cause-name">Дефицит биогенных элементов N / P</div>
+                <div class="cause-track"><div class="cause-fill" style="width:30%"></div></div>
+              </div>
+              <div class="cause-pct">30%</div>
+            </div>
+
+            <div class="cause-item">
+              <div class="cause-num">03</div>
+              <div>
+                <div class="cause-name">Низкий DO / застойные зоны</div>
+                <div class="cause-track"><div class="cause-fill" style="width:20%"></div></div>
+              </div>
+              <div class="cause-pct">20%</div>
+            </div>
+
+            <div class="cause-item">
+              <div class="cause-num">04</div>
+              <div>
+                <div class="cause-name">Прочие: температура, токсины, залповые сбросы</div>
+                <div class="cause-track"><div class="cause-fill" style="width:10%"></div></div>
+              </div>
+              <div class="cause-pct">10%</div>
+            </div>
+          </div>
+          <p class="svi-cap">
+            Качественная оценка: Zoogloea ramigera пролиферирует на растворимых субстратах (крахмал, ацетат);
+            дефицит питательных веществ стимулирует избыток слизи.
+          </p>
+        </div>
+
+        <div class="sage-box">
+          <h3>Схема слизистого хлопка</h3>
+          <div class="diagram-scroll">
+            <svg class="diagram medium" viewBox="0 0 440 230" aria-label="Слизистый хлопок Zoogloea">
+              <ellipse cx="220" cy="115" rx="165" ry="85" fill="rgba(16,26,19,.14)" stroke="#2c3c28"/>
+              <ellipse cx="220" cy="115" rx="108" ry="52" fill="rgba(44,60,40,.25)" stroke="#1a291b"/>
+              <circle cx="178" cy="102" r="13" fill="#2c3c28" opacity=".7"/>
+              <circle cx="232" cy="128" r="15" fill="#1a291b" opacity=".7"/>
+              <circle cx="272" cy="100" r="10" fill="#3d4f39" opacity=".7"/>
+              <text class="t-dark" x="28" y="32">Экзополисахариды (слизь)</text>
+              <text class="t-dark" x="286" y="208">Ядро хлопка</text>
+            </svg>
+          </div>
+          <div class="scroll-hint">↔ Схема прокручивается горизонтально</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ВКЛАДКА 7: ЧЕК-ЛИСТ ================= -->
+  <section class="tab-panel" id="panel-checklist" role="tabpanel" aria-labelledby="tab-checklist">
+    <div class="spread">
+      <div class="page-head">
+        <div>
+          <div class="kicker">Практический протокол · 6 шагов</div>
+          <h2>Чек-лист диагностики</h2>
+        </div>
+        <div class="page-num">07 / 08</div>
+      </div>
+      <p class="page-lead">
+        Шесть последовательных действий для экспресс-диагностики состояния активного ила.
+      </p>
+
+      <div class="progress-line">
+        <div class="p-track"><div id="progressBar" class="p-fill"></div></div>
+        <div class="p-count" id="progressCount">0 / 6</div>
+      </div>
+
+      <div class="check-grid" id="checklistItems">
+        <label class="check-row">
+          <input type="checkbox">
+          <span class="check-txt"><b>Осмотр поверхности аэротенка:</b> цвет и характер пены → молодой / старый ил / Nocardia.</span>
+        </label>
+        <label class="check-row">
+          <input type="checkbox">
+          <span class="check-txt"><b>Проба в цилиндре (30 мин):</b> SVI, характер хлопьев, наличие нитей, гранулярность.</span>
+        </label>
+        <label class="check-row">
+          <input type="checkbox">
+          <span class="check-txt"><b>Микроскопия:</b> нитчатые бактерии vs. Zoogloea vs. минерализованные частицы.</span>
+        </label>
+        <label class="check-row">
+          <input type="checkbox">
+          <span class="check-txt"><b>Анализ DO:</b> если &lt; 1.0 мг/л — риск нитчатого вспухания.</span>
+        </label>
+        <label class="check-row">
+          <input type="checkbox">
+          <span class="check-txt"><b>Проверка нагрузки:</b> F/M, возраст ила, баланс N/P.</span>
+        </label>
+        <label class="check-row">
+          <input type="checkbox">
+          <span class="check-txt"><b>Осмотр вторичного отстойника:</b> равномерный «ковёр» ила → классическое вспухание; отдельные гранулы → пин-флок.</span>
+        </label>
+      </div>
+
+      <div class="sage-box" style="margin-top:6px">
+        <div class="kicker">Экспресс-алгоритм</div>
+
+        <!-- Десктопная горизонтальная схема -->
+        <div class="diagram-scroll desktop-only">
+          <svg class="diagram wide" viewBox="0 0 900 120" aria-label="Схема чек-листа">
+            <g font-family="Plus Jakarta Sans" font-size="10" fill="#101a13">
+              <rect x="10" y="35" width="150" height="50" rx="4" fill="rgba(16,26,19,.14)" stroke="#2c3c28"/>
+              <text x="26" y="65">1. Пена + DO</text>
+
+              <path d="M160 60 L 200 60" stroke="#2c3c28" stroke-width="1.5" fill="none"/>
+
+              <rect x="200" y="35" width="160" height="50" rx="4" fill="rgba(16,26,19,.14)" stroke="#2c3c28"/>
+              <text x="216" y="65">2. Цилиндр / SVI</text>
+
+              <path d="M360 60 L 400 60" stroke="#2c3c28" stroke-width="1.5" fill="none"/>
+
+              <rect x="400" y="35" width="160" height="50" rx="4" fill="rgba(16,26,19,.14)" stroke="#2c3c28"/>
+              <text x="416" y="65">3. Микроскопия</text>
+
+              <path d="M560 60 L 600 60" stroke="#2c3c28" stroke-width="1.5" fill="none"/>
+
+              <rect x="600" y="35" width="160" height="50" rx="4" fill="rgba(16,26,19,.14)" stroke="#2c3c28"/>
+              <text x="616" y="65">4. Отстойник</text>
+
+              <path d="M760 60 L 800 60" stroke="#2c3c28" stroke-width="1.5" fill="none"/>
+
+              <rect x="800" y="35" width="90" height="50" rx="4" fill="#2c3c28"/>
+              <text x="815" y="65" fill="#eef2ea">Меры</text>
+            </g>
+          </svg>
+        </div>
+        <div class="scroll-hint desktop-only">↔ Схема прокручивается горизонтально</div>
+
+        <!-- Мобильная вертикальная цепочка шагов -->
+        <div class="msteps" aria-label="Экспресс-алгоритм (мобильная версия)">
+          <div class="mstep"><span>1</span>Пена + DO</div>
+          <div class="mstep-arrow">↓</div>
+          <div class="mstep"><span>2</span>Цилиндр / SVI</div>
+          <div class="mstep-arrow">↓</div>
+          <div class="mstep"><span>3</span>Микроскопия</div>
+          <div class="mstep-arrow">↓</div>
+          <div class="mstep"><span>4</span>Отстойник</div>
+          <div class="mstep-arrow">↓</div>
+          <div class="mstep mstep-final"><span>✓</span>Меры</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ВКЛАДКА 8: ИСТОЧНИКИ ================= -->
+  <section class="tab-panel" id="panel-sources" role="tabpanel" aria-labelledby="tab-sources">
+    <div class="spread">
+      <div class="page-head">
+        <div>
+          <div class="kicker">Библиография · Проверенные данные</div>
+          <h2>Источники</h2>
+        </div>
+        <div class="page-num">08 / 08</div>
+      </div>
+
+      <div class="src-grid">
+        <div class="src-card">
+          <div class="src-tag">EPA · Руководство</div>
+          <h4>Surface Foam and Scum / Sludge Bulking / Pin Floc</h4>
+          <p>Диагностика пены (белая/тёмная), классическое вспухание, пин-флок, меры.</p>
+        </div>
+        <div class="src-card">
+          <div class="src-tag">EPA · Ashing and Pinpoint Floc</div>
+          <h4>Pinpoint / Straggler Floc</h4>
+          <p>Пин-флок: причины (старый ил), меры (увеличить сброс избыточного ила WAS).</p>
+        </div>
+        <div class="src-card">
+          <div class="src-tag">工业水处理 · 2024</div>
+          <h4>赵晓娟 и др. — Вязкое вспухание</h4>
+          <p>SVI 240 → 120 после корректировки и катионного полимера 40 мг/л.</p>
+        </div>
+        <div class="src-card">
+          <div class="src-tag">Шевченко Т.А., Иваненко И.О. · 2014</div>
+          <h4>Нитчатое вспухание активного ила</h4>
+          <p>Причины, виды нитчатых бактерий (Sphaerotilus, Type 021N, Thiothrix), методы подавления.</p>
+        </div>
+        <div class="src-card">
+          <div class="src-tag">Korea Science</div>
+          <h4>科学管理实务 — SVI и факторы</h4>
+          <p>SVI &gt; 150, факторы вспухания, последствия: SS, COD, затраты.</p>
+        </div>
+        <div class="src-card">
+          <div class="src-tag">J-Stage</div>
+          <h4>活性汚泥処理における諸問題</h4>
+          <p>Вязкое вспухание: Zoogloea ramigera, избыток полисахаридов.</p>
+        </div>
+        <div class="src-card">
+          <div class="src-tag">КузГТУ</div>
+          <h4>Вспухание активного ила</h4>
+          <p>Причины: DO &lt; 1.0 мг/л, низкая нагрузка, pH &lt; 6.0–6.5; меры.</p>
+        </div>
+        <div class="src-card">
+          <div class="src-tag">INTI · Аргентина</div>
+          <h4>Bulking o abultamiento</h4>
+          <p>Шкала SVI: 50–200 хорошее · 200–400 среднее · 400–600 плохое.</p>
+        </div>
+      </div>
+
+      <div class="final-dark">
+        <div class="script">Спасибо за внимание!</div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span>Диагностика активного ила · Эдиториал-атлас</span>
+  </footer>
+
+</div>
+
+<script>
+  const tabs   = Array.from(document.querySelectorAll('.tab-btn'));
+  const panels = Array.from(document.querySelectorAll('.tab-panel'));
+
+  function activate(name, pushHash = true){
+    const tab = tabs.find(t => t.dataset.tab === name);
+    if(!tab) return;
+
+    tabs.forEach(t => {
+      const on = t === tab;
+      t.setAttribute('aria-selected', on);
+      t.tabIndex = on ? 0 : -1;
+    });
+    panels.forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
+
+    if(pushHash){
+      const newHash = '#' + name;
+      if(location.hash !== newHash) history.pushState(null, '', newHash);
+    }
+
+    if(name === 'svi'){
+      document.querySelectorAll('#panel-svi .svi-fill').forEach(el => {
+        const w = el.dataset.w;
+        el.style.width = '0%';
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          el.style.width = w + '%';
+        }));
+      });
+    }
+
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  }
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => activate(tab.dataset.tab));
+    tab.addEventListener('keydown', e => {
+      const i = tabs.indexOf(tab);
+      let next = null;
+      if(e.key === 'ArrowRight') next = tabs[(i + 1) % tabs.length];
+      if(e.key === 'ArrowLeft')  next = tabs[(i - 1 + tabs.length) % tabs.length];
+      if(e.key === 'Home')       next = tabs[0];
+      if(e.key === 'End')        next = tabs[tabs.length - 1];
+      if(next){ e.preventDefault(); next.focus(); activate(next.dataset.tab); }
+    });
+  });
+
+  const start = (location.hash || '#forms').slice(1);
+  activate(document.getElementById('panel-' + start) ? start : 'forms', false);
+
+  window.addEventListener('hashchange', () => {
+    const name = location.hash.slice(1) || 'forms';
+    activate(name, false);
+  });
+
+  const items = document.querySelectorAll('#checklistItems .check-row');
+  const bar = document.getElementById('progressBar');
+  const count = document.getElementById('progressCount');
+
+  function updateProgress(){
+    const total = items.length;
+    const done = document.querySelectorAll('#checklistItems input:checked').length;
+    bar.style.width = (done / total * 100) + '%';
+    if(count) count.textContent = done + ' / ' + total;
+    items.forEach(it => it.classList.toggle('done', it.querySelector('input').checked));
+  }
+  items.forEach(it => it.addEventListener('change', updateProgress));
+  updateProgress();
+</script>
+
+</body>
+</html>
